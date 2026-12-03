@@ -22,7 +22,10 @@ Retail Xbox 360 disc of **FUSE**, this exact release (addresses are hardcoded):
 | Media ID | `566B2842` |
 | `default.xex` hash | `34AD8CB8A7A6A172` |
 
-Dump your disc to an ISO, extract it with [extract-xiso](https://github.com/XboxDev/extract-xiso/releases) (`extract-xiso -x FUSE.iso`) and copy the contents into `assets/` (gitignored), so that `assets/default.xex` exists.
+## Game data installation
+
+1. Verify your own legal copy of game by [ABGX360](https://github.com/BakasuraRCE/abgx360) with provided hashes.
+2. Extract the Xbox 360 ISO with [extract-xiso](https://github.com/XboxDev/extract-xiso/releases) `-x disk.iso`, then copy the contents into `assets/` (gitignored), so `default.xex` sits at `assets/default.xex` alongside the rest of the disc's files.
 
 ## Build and run
 
