@@ -12,6 +12,14 @@ A static recompilation of [**FUSE**](https://en.wikipedia.org/wiki/Fuse_(video_g
 
 **Playable offline**: video, audio, gameplay, achievements and saves work. Online features are not supported.
 
+## Project completion
+
+The project has reached its intended final state and is playable from start to finish.
+
+As a personal hobby project, it is maintained on a best-effort basis, with fixes and improvements made as time permits.
+
+Bug reports are welcome. Please follow the README instructions before reporting an issue and include relevant logs, reproduction steps, and system specifications. Individual technical support is not provided.
+
 ## Required game copy
 
 Retail Xbox 360 disc of **FUSE**, this exact release (addresses are hardcoded):
@@ -42,7 +50,7 @@ Logs go to `out/build/<preset>/logs/`.
 
 ### Launcher
 
-`fuserecomp_launcher` is built next to the game (SDK launcher, page from [`launcher/launcher.toml`](launcher/launcher.toml)): pick the main settings, press Play. It edits `settings/hardware.toml` and `settings/mapping.toml` in place, so starting `fuserecomp` directly uses the same settings. Fuse's own page: 60 FPS, skip intro, texture streaming fix, package cache, field of view, mouse look and GPU wait. If the game crashes, it reopens with **Safe mode** (emulated renderer on Vulkan, scale 1, no upscaler or AA, settings files untouched). Format: [`launcher.md`](thirdparty/rexglue-sdk/docs/launcher.md).
+`fuserecomp_launcher` is built next to the game (SDK launcher, page from [`launcher/launcher.toml`](launcher/launcher.toml)): pick the main settings, press Play. It edits `settings/hardware.toml` and `settings/mapping.toml` in place, so starting `fuserecomp` directly uses the same settings. Fuse's own page: 60 FPS, skip intro, texture streaming fix, package cache, field of view, mouse look, GPU wait.
 
 ## Configuration
 

@@ -23,6 +23,7 @@
 #include <fmt/ranges.h>
 #include <rex/cvar.h>
 #include <rex/graphics/title_scene.h>
+#include <rex/graphics/register_draw.h>
 #include <rex/hash.h>
 #include <rex/logging.h>
 #include <rex/runtime.h>
@@ -412,6 +413,10 @@ namespace fuse::engine::scene
         {
           switch ((header >> 8) & 0x7F)
           {
+          case rex::graphics::draw::kOpcode:  // Ordered register/draw body.
+            if (count > 1 && Be32(data) == rex::graphics::draw::kVersion && depth < 2)
+              ParsePackets(data + 4, size_t(count - 1) * 4, depth + 1);
+            break;
           case 0x2D:  // SET_CONSTANT
             if (const uint32_t offset_type = Be32(data); ((offset_type >> 16) & 0xFF) == 0)
             {

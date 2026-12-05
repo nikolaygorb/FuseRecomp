@@ -1,6 +1,7 @@
 #include "engine.h"
 
 #include "scene_probe.h"
+#include "d3d/draw_bridge.h"
 
 #include <chrono>
 #include <filesystem>
@@ -51,7 +52,12 @@ namespace fuse::engine
       }
     }
     scene::Initialize(*runtime, directory);
+    d3d::Initialize(*runtime);
   }
 
-  void Shutdown() { scene::Shutdown(); }
+  void Shutdown()
+  {
+    d3d::Shutdown();
+    scene::Shutdown();
+  }
 } // namespace fuse::engine

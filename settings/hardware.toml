@@ -91,6 +91,9 @@ log_level = "info"
 #perf_log_csv = "benchmark.csv"
 #frame_stats_interval = 5
 #thread_sampler_delay = 30
+#native_gpu_time_by_pass = true
+#native_gpu_time_by_operation = true
+#gpu_debug_markers = true
 
 # Enable runtime debug tools (stub sweep, missing function scan).
 # Produces logs/missed_functions.txt and logs/stub_sweep.txt.
@@ -105,13 +108,10 @@ fuse_skip_intro = true
 fuse_texture_streaming_fix = true
 fuse_mount_cache = true
 fuse_fps60 = true
+fuse_d3d_draw = false
 
 # 0 = busy spin (original), 1 = yield the core, 2 = sleep 200us
 fuse_gpu_wait_mode = 1
-
-# Experimental fps boost option 
-# may broke gameplay progression, not fully tested
-fuse_vec_estimate_host = false
 
 # Field of view: the camera's view height times this (1 = original); range 0.75-2.2.
 # Live in game: F6.

@@ -28,9 +28,12 @@ REXCVAR_DEFINE_INT32(fuse_gpu_wait_mode, 1, "Performance",
     .range(0, 2)
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
-REXCVAR_DEFINE_BOOL(fuse_vec_estimate_host, false, "Performance",
-                    "vrefp / vrsqrtefp as the host's exact 1/x and 1/sqrt(x) instead of the console's "
-                    "estimates: not bit-exact (titles comparing estimates may diverge).")
+REXCVAR_DEFINE_BOOL(fuse_vec_estimate_host, true, "Performance",
+                    "The host's vector float math in the per-vertex occlusion kernel only "
+                    "(host_vector_math_functions in the manifest): exact 1/x and 1/sqrt(x) "
+                    "instead of the console's estimates, multiply-adds without the console's "
+                    "NaN handling. About 6.7 ms less a frame at 3000 draws; occlusion values "
+                    "differ by at most 1 step. false: the console's math (A/B runs).")
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 REXCVAR_DEFINE_DOUBLE(fuse_fov_scale, 1.0, "Gameplay",

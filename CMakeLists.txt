@@ -42,6 +42,10 @@ set(FUSERECOMP_SOURCES
     src/render/engine/engine.cpp
     src/render/engine/scene_probe.cpp
     src/render/engine/render_hooks.cpp
+    src/render/engine/d3d/draw_plan.cpp
+    src/render/engine/d3d/draw_verify.cpp
+    src/render/engine/d3d/draw_census.cpp
+    src/render/engine/d3d/draw_bridge.cpp
 )
 
 if(WIN32)

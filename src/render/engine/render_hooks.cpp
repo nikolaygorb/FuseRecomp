@@ -1,4 +1,5 @@
 #include "scene_probe.h"
+#include "d3d/draw_bridge.h"
 
 #include <algorithm>
 #include <bit>
@@ -24,6 +25,7 @@ REX_EXTERN(__imp__sub_82AB8648);  // D3D SetPixelShader(device, ps)
 REX_EXTERN(__imp__sub_82AB1178);  // D3D kick: submits the ring segment, starts a new one (returns its cursor)
 
 namespace scene = fuse::engine::scene;
+namespace d3d = fuse::engine::d3d;
 
 namespace
 {
@@ -61,7 +63,7 @@ REX_HOOK_RAW(sub_82AB7398)
   const bool active = scene::Active();
   if (active)
     scene::BeforeDraw(device);
-  __imp__sub_82AB7398(ctx, base);
+  d3d::DrawCall(ctx, base, false, __imp__sub_82AB7398);
   if (active)
     scene::AfterDraw(device);
 }
@@ -71,7 +73,7 @@ REX_HOOK_RAW(sub_82AB77B0)
   const bool active = scene::Active();
   if (active)
     scene::BeforeDraw(device);
-  __imp__sub_82AB77B0(ctx, base);
+  d3d::DrawCall(ctx, base, true, __imp__sub_82AB77B0);
   if (active)
     scene::AfterDraw(device);
 }
@@ -172,6 +174,7 @@ REX_HOOK_RAW(sub_82ABFD10)
   const auto start = std::chrono::steady_clock::now();
   __imp__sub_82ABFD10(ctx, base);
   NoteSwap(base, device, start, std::chrono::steady_clock::now());
+  d3d::OnSwap();
   if (scene::Enabled())
     scene::OnSwap(device);
 }

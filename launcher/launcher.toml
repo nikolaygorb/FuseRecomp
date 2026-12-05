@@ -163,12 +163,3 @@ label = "GPU wait"
 choices = [[0, "Spin"], [1, "Yield"], [2, "Sleep"]]
 default = 1
 help = "How the game thread waits for the GPU. Spin is the original (a full CPU core), Yield gives the core away, Sleep naps 200 µs."
-
-[[row]]
-page = "Advanced"
-key = "fuse_vec_estimate_host"
-kind = "toggle"
-label = "FPS boost option"
-default = false
-help = "Experimental. May broke gameplay progression, not fully tested"
-
