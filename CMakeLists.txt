@@ -33,6 +33,7 @@ set(FUSERECOMP_SOURCES
     src/game_patches.cpp
     src/fuse_hooks.cpp
     src/gpu_wait_hook.cpp
+    src/game_timing.cpp
     src/native_memory_hook.cpp
     src/language_hook.cpp
     src/fov/fov_hook.cpp

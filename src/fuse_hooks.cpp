@@ -33,7 +33,8 @@ namespace
 
 // lfs f0,27448(r7): load the 60 FPS constant instead of the 30 FPS one at
 // 27480(r7) into the startup settings (sub_824D0ED8, stored to 456(r1)).
-// Physics keeps its own fixed timestep.
+// The game clock's minimum frame time becomes 1/60 (sub_828B9380: interval * 1/refresh).
+// Physics timing: src/game_timing.cpp.
 bool FuseFps60Hook(PPCRegister &r7, PPCRegister &f0, PPCFPSCRRegister &fpscr)
 {
   if (!REXCVAR_GET(fuse_fps60))

@@ -94,6 +94,7 @@ log_level = "info"
 #native_gpu_time_by_pass = true
 #native_gpu_time_by_operation = true
 #gpu_debug_markers = true
+#native_log_transfer_use = true
 
 # Enable runtime debug tools (stub sweep, missing function scan).
 # Produces logs/missed_functions.txt and logs/stub_sweep.txt.

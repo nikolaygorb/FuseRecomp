@@ -16,7 +16,7 @@ REXCVAR_DEFINE_BOOL(fuse_texture_streaming_fix, false, "Performance",
 
 REXCVAR_DEFINE_BOOL(fuse_fps60, false, "Gameplay",
                     "60 FPS: 60 FPS frame-time constant plus a one-vblank in-level frame lock. "
-                    "Physics stays at 30 FPS since lowering the fixed timestep breaks things.");
+                    "Physics timing: fuse_physics_frame_step.");
 
 REXCVAR_DEFINE_BOOL(fuse_mount_cache, true, "Storage",
                     "Back the game's utility-drive cache (cache:, streaming cache) with a host "
