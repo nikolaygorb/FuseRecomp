@@ -20,8 +20,10 @@
 #include "fov/fov.h"
 #include "game_cvars.h"
 #include "game_patches.h"
+#include "mouse/menu_pointer.h"
 #include "mouse/mouse_look.h"
 #include "render/engine/engine.h"
+#include "settings/settings.h"
 #include "utils.h"
 
 #ifdef REXGLUE_ENABLE_PERF_COUNTERS
@@ -42,6 +44,7 @@ public:
 
   void OnPreSetup(rex::RuntimeConfig &config) override
   {
+    fuse::timing::InitializeFrameRate();
     std::string backend = REXCVAR_GET(graphics_backend);
     if (backend != "any" && !config.gpu_plugin.empty())
     {
@@ -126,6 +129,15 @@ public:
     fuse::fov::Init(drawer);
     fuse::mouse::MouseLook::Get().Attach(window(), drawer, [this]
                                          { return HasInteractiveOverlay(); });
+    // PC SETTINGS / EXIT GAME in the game's menus (src/settings), and the mouse there.
+    fuse::settings::Attach(window());
+    fuse::mouse::AttachMenuPointer(window());
+  }
+
+  void DetachMenus()
+  {
+    fuse::mouse::DetachMenuPointer();
+    fuse::settings::Detach();
   }
 
   bool HasAppOverlay() const override
@@ -135,6 +147,7 @@ public:
 
   void OnShutdown() override
   {
+    DetachMenus();
     fuse::engine::Shutdown();
     fuse::fov::Shutdown();
 #ifdef REXGLUE_ENABLE_PERF_COUNTERS
@@ -146,6 +159,7 @@ public:
   {
     // ReXApp hard-exits after terminating the title; OnShutdown is not reached
     // on that path. Persist diagnostics before guest memory is torn down.
+    DetachMenus();
     fuse::engine::Shutdown();
   }
 

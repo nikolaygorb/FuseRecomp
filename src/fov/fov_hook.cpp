@@ -5,6 +5,7 @@
 #include <rex/hook.h>
 #include <rex/ppc/context.h>
 
+#include "../aspect/aspect_ratio.h"
 #include "../game_cvars.h"
 #include "fov.h"
 
@@ -36,16 +37,21 @@ namespace fuse::fov
 } // namespace fuse::fov
 
 // Only the scene camera: shadow, cube map and light views keep their own frusta.
+// f3 = horizontal fov, f4 = width / height: first widened for the frame's shape
+// (display_aspect, Hor+), then scaled by fuse_fov_scale.
 REX_HOOK_RAW(sub_828888B0)
 {
   const uint32_t lr = uint32_t(ctx.lr);
   if (lr >= kSceneViewBegin && lr < kSceneViewEnd)
   {
     const double game = ctx.f3.f64;
-    const double applied = double(float(fuse::fov::Apply(game)));
+    double fov = game, aspect = ctx.f4.f64;
+    fuse::aspect::WidenProjection(base, fov, aspect);
+    const double applied = double(float(fuse::fov::Apply(fov)));
     g_game_fov.store(float(game / kDegrees), std::memory_order_relaxed);
     g_applied_fov.store(float(applied / kDegrees), std::memory_order_relaxed);
     ctx.f3.f64 = applied;
+    ctx.f4.f64 = double(float(aspect));
   }
   __imp__sub_828888B0(ctx, base);
 }

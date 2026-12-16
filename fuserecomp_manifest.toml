@@ -17,4 +17,11 @@ reserved_as_local = true
 non_volatile_gpr_as_local = true
 non_argument_gpr_as_local = true
 
-host_vector_math_functions = [0x82816FC8]
+host_vector_math_functions = [
+    0x82816FC8,
+    0x828174D0,
+    0x82820040,
+    0x82820430,
+    0x828209D0,
+    0x82821160,
+]

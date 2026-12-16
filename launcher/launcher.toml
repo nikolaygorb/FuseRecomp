@@ -7,7 +7,10 @@ name = "Fuse"
 required_files = ["assets/default.xex"]
 
 [common]
-enable = ["native_temporal_upscaler", "native_scene_upscale", "native_fsr_sharpness", "native_frame_generation"]
+# Upscalers and frame generation: Fuse gives the SDK its scene data (src/render/engine).
+# Aspect ratio: the camera draws wider, the HUD, menus and movies stay 16:9 in the centre (src/aspect).
+enable = ["native_temporal_upscaler", "native_scene_upscale", "native_fsr_sharpness", "native_frame_generation",
+          "display_aspect"]
 
 [theme]
 bg = "#0E141B"
@@ -34,18 +37,19 @@ size = 58
 tracking = 0.06
 color = "#E8EBEF"
 
+[[row]]
+page = "Display"
+key = "fuse_target_fps"
+kind = "choice"
+label = "Framerate limit"
+choices = [[30, "30 FPS"], [60, "60 FPS"], [100, "100 FPS"], [120, "120 FPS"], [144, "144 FPS"]]
+default = 60
+restart = true
+help = "Maximum game frame rate. Restart the game to apply changes."
+
 #------------------------------------------------------------------------------
 # Game
 #------------------------------------------------------------------------------
-
-[[row]]
-page = "Game"
-key = "fuse_fps60"
-kind = "toggle"
-label = "60 fps"
-default = true
-restart = true
-help = "Runs the game at 60 frames per second instead of the original 30."
 
 [[row]]
 page = "Game"
@@ -151,6 +155,15 @@ default = false
 enable_if = { key = "fuse_mouse_look", value = true }
 help = "Moving the mouse right looks left."
 
+[[row]]
+page = "Controls"
+key = "fuse_mouse_menu_pointer"
+file = "mapping"
+kind = "toggle"
+label = "Mouse in menus"
+default = true
+help = "Point at an entry and left-click to select it. Right-click goes back, the wheel moves the selection (Shift + wheel changes a value), the side buttons switch tabs."
+
 #------------------------------------------------------------------------------
 # Advanced
 #------------------------------------------------------------------------------
@@ -160,6 +173,6 @@ page = "Advanced"
 key = "fuse_gpu_wait_mode"
 kind = "choice"
 label = "GPU wait"
-choices = [[0, "Spin"], [1, "Yield"], [2, "Sleep"]]
-default = 1
-help = "How the game thread waits for the GPU. Spin is the original (a full CPU core), Yield gives the core away, Sleep naps 200 µs."
+choices = [[0, "Spin"], [1, "Yield"], [2, "Sleep"], [3, "Pause"]]
+default = 3
+help = "How the game thread waits for the GPU. Spin is the original (a full CPU core), Yield gives the core away, Sleep naps 200 µs, Pause spins gently and notices the GPU soonest."

@@ -58,6 +58,14 @@ Logs go to `out/build/<preset>/logs/`.
 
 Renderers (`gpu_plugin`): **native** (`rexgpu-native`, checked-in default) draws the game's commands directly with Vulkan, without emulating the EDRAM: faster on the GPU, early (fractional scales with `native_resolution_scale`). **xenos** (`rexgpu-xenos`) is the Xbox 360 GPU emulation, the most compatible path, with the backends Direct3D 12 (Windows default), Vulkan (Windows, Linux) and an experimental Direct3D 11 (Windows, `graphics_backend = "d3d11"` only). Both plugins are staged next to the exe.
 
+### In-game PC Settings
+
+Open **Settings → PC SETTINGS** from the main menu or pause menu to change display, graphics, controls, key bindings and game options. **Apply** saves changes to the same configuration files the launcher uses. Options marked `*` require a restart. The menu requires the **native** renderer and both configuration files.
+
+### Ultrawide patch
+
+Set **Aspect ratio** under **Display** in the launcher or in **PC SETTINGS**. The checked-in default is **Match the screen** (`display_aspect = "auto"`). You can also choose **21:9** or **32:9**, or select **Original** to keep 16:9. Changes apply live. The patch supports 16:9 through 32:9 and expands the horizontal field of view while preserving the vertical field of view. The HUD, menus and movies stay centered in a 16:9 area.
+
 ### Upscalers and frame generation
 
 In the native renderer on Windows (Vulkan): AMD FSR 3.1/4, Intel XeSS and NVIDIA DLSS (`native_temporal_upscaler` = `fsr3` / `fsr4` / `xess` / `dlss`), and AMD FSR and NVIDIA DLSS frame generation (`native_frame_generation` = `fsr3` / `fsr4` / `dlss`). The 3D scene is processed with its depth, motion (camera and moving objects) and jitter, while the HUD stays at full resolution. Without `native_scene_upscale` the upscaler works as anti-aliasing at `native_resolution_scale`; with it the scene is drawn at 1x and upscaled. Also in the launcher (Graphics) and F4.

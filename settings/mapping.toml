@@ -43,6 +43,9 @@ fuse_mouse_look = true
 fuse_mouse_sensitivity = 2.0
 fuse_mouse_invert_x = false
 fuse_mouse_invert_y = false
+# Mouse in menus: point and left-click to select, right-click = back, wheel =
+# up / down (Shift: left / right), side buttons = LB / RB, middle = Start.
+fuse_mouse_menu_pointer = true
 
 # ─────────────────────────────────────────────────────────────
 # Keyboard bindings (default values)

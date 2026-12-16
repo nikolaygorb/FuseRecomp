@@ -26,12 +26,14 @@ present_fsr_quality_mode = "auto"
 present_fsr_max_upsampling_passes = 1
 present_cas_additional_sharpness = 0.2
 
-native_resolution_scale = 2
+native_resolution_scale = 2.00
 native_defer_full_resolve_loads = true
 native_temporal_upscaler = "off"
 native_scene_upscale = false
 native_fsr_sharpness = 0.5
 native_frame_generation = "off"
+native_specialize_texture_formats_geometry = true
+spirv_fast_zero_products = true
 
 readback_memexport = true
 readback_memexport_fast = false 
@@ -41,6 +43,7 @@ gpu_allow_invalid_fetch_constants = true
 depth_bias_shader_offset = true
 shared_memory_skip_unchanged_uploads = true
 async_depth_only_pipelines = true
+shared_memory_hot_index_pages = true
 
 window_width = 1920
 window_height = 1080
@@ -52,6 +55,7 @@ render_target_path_d3d12 = "rtv"
 render_target_path_vulkan = "fbo"
 store_shaders = true
 present_letterbox = true
+display_aspect = "auto"
 
 d3d12_adapter = -1
 d3d12_allow_variable_refresh_rate_and_tearing = true
@@ -108,11 +112,11 @@ trace_gpu_prefix = "traces"
 fuse_skip_intro = true
 fuse_texture_streaming_fix = true
 fuse_mount_cache = true
-fuse_fps60 = true
+fuse_target_fps = 60
 fuse_d3d_draw = false
 
-# 0 = busy spin (original), 1 = yield the core, 2 = sleep 200us
-fuse_gpu_wait_mode = 1
+# 0 = busy spin (original), 1 = yield the core, 2 = sleep 200us, 3 = CPU pauses (best)
+fuse_gpu_wait_mode = 3
 
 # Field of view: the camera's view height times this (1 = original); range 0.75-2.2.
 # Live in game: F6.

@@ -26,6 +26,24 @@ set(REXGLUE_USE_VULKAN ON CACHE BOOL "Enable Vulkan graphics backend")
 
 include(generated/rexglue.cmake)
 
+# PC SETTINGS / EXIT GAME in the game's menus (src/settings/settings.h).
+set(FUSERECOMP_SETTINGS_SOURCES
+    src/settings/settings.cpp
+    src/settings/capabilities.cpp
+    src/settings/catalog.cpp
+    src/settings/session.cpp
+    src/settings/persistence.cpp
+    src/settings/config_transaction.cpp
+    src/settings/input/capture.cpp
+    src/settings/scaleform/commands.cpp
+    src/settings/scaleform/movie_patch.cpp
+    src/settings/scaleform/movie_file_hook.cpp
+    src/settings/scaleform/external_interface_hook.cpp
+    # The launcher's rows and settings files; the Launcher executable is unchanged.
+    ${REXSDK_DIR}/src/launcher/launcher_manifest.cpp
+    ${REXSDK_DIR}/src/launcher/launcher_bindings.cpp
+    ${REXSDK_DIR}/src/launcher/launcher_settings.cpp)
+
 # Sources
 set(FUSERECOMP_SOURCES
     src/main.cpp
@@ -33,13 +51,17 @@ set(FUSERECOMP_SOURCES
     src/game_patches.cpp
     src/fuse_hooks.cpp
     src/gpu_wait_hook.cpp
+    src/poll_pause_hook.cpp
     src/game_timing.cpp
     src/native_memory_hook.cpp
     src/language_hook.cpp
+    src/aspect/aspect_ratio.cpp
     src/fov/fov_hook.cpp
     src/fov/fov_settings.cpp
     src/mouse/mouse_look.cpp
     src/mouse/mouse_look_hook.cpp
+    src/mouse/menu_pointer.cpp
+    ${FUSERECOMP_SETTINGS_SOURCES}
     src/render/engine/engine.cpp
     src/render/engine/scene_probe.cpp
     src/render/engine/render_hooks.cpp
@@ -48,6 +70,14 @@ set(FUSERECOMP_SOURCES
     src/render/engine/d3d/draw_census.cpp
     src/render/engine/d3d/draw_bridge.cpp
 )
+
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    list(APPEND FUSERECOMP_SOURCES
+        src/render/engine/occlusion/occlusion_hook.cpp
+        src/render/engine/occlusion/occlusion_kernel.cpp
+        src/render/engine/occlusion/occlusion_verify.cpp
+    )
+endif()
 
 if(WIN32)
     list(APPEND FUSERECOMP_SOURCES
@@ -64,6 +94,11 @@ endif()
 # GPU_PLUGINS xenos required for xenos rendering; without it rexgpu-xenosd.dll
 # isn't staged next to the exe and the runtime fails to find the GPU plugin.
 rexglue_setup_target(fuserecomp GPU_PLUGINS xenos native)
+# launcher/launcher_settings.h and its siblings (src/settings), and renderdoc_app.h that
+# rex/ui/vulkan/device.h pulls in (src/settings/capabilities.cpp: upscaler support).
+target_include_directories(fuserecomp PRIVATE
+    "${REXSDK_DIR}/src"
+    "${REXSDK_DIR}/thirdparty/renderdoc")
 
 # The runtime and plugins next to the exe also when only they were rebuilt
 # (the native plugin carries the scene consumer, upscalers and frame generation).

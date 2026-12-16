@@ -1,5 +1,6 @@
 #include "scene_probe.h"
 #include "d3d/draw_bridge.h"
+#include "../../aspect/aspect_ratio.h"
 
 #include <algorithm>
 #include <bit>
@@ -44,6 +45,7 @@ REX_HOOK_RAW(sub_8288F858)
 {
   const uint32_t container = ctx.r3.u32;
   __imp__sub_8288F858(ctx, base);
+  fuse::aspect::OnCreateShader(base, true, container, ctx.r3.u32);
   if (scene::Enabled())
     scene::OnCreateShader(true, container, ctx.r3.u32);
 }
@@ -51,6 +53,7 @@ REX_HOOK_RAW(sub_828901C8)
 {
   const uint32_t container = ctx.r3.u32;
   __imp__sub_828901C8(ctx, base);
+  fuse::aspect::OnCreateShader(base, false, container, ctx.r3.u32);
   if (scene::Enabled())
     scene::OnCreateShader(false, container, ctx.r3.u32);
 }
@@ -169,6 +172,7 @@ namespace
 REX_HOOK_RAW(sub_82ABFD10)
 {
   const uint32_t device = ctx.r3.u32;
+  fuse::aspect::Update(base, device);
   if (scene::Active())
     scene::BeforeSwap(device);
   const auto start = std::chrono::steady_clock::now();
@@ -180,20 +184,24 @@ REX_HOOK_RAW(sub_82ABFD10)
 }
 
 // Shader binding: GpuLoadShaders writes its packets directly and leaves the
-// device's shader slots alone, so the producer keeps the bound pair itself.
+// device's shader slots alone, so the producer keeps the bound pair itself
+// (and so does the aspect patch: 2D made for 16:9 is narrowed by its shaders).
 REX_HOOK_RAW(sub_82ABB148)
 {
   scene::OnBindShaders(ctx.r4.u32, ctx.r5.u32, true, true);
+  fuse::aspect::OnBindShaders(base, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, true, true);
   __imp__sub_82ABB148(ctx, base);
 }
 REX_HOOK_RAW(sub_82AB8850)
 {
   scene::OnBindShaders(ctx.r4.u32, 0, true, false);
+  fuse::aspect::OnBindShaders(base, ctx.r3.u32, ctx.r4.u32, 0, true, false);
   __imp__sub_82AB8850(ctx, base);
 }
 REX_HOOK_RAW(sub_82AB8648)
 {
   scene::OnBindShaders(0, ctx.r4.u32, false, true);
+  fuse::aspect::OnBindShaders(base, ctx.r3.u32, 0, ctx.r4.u32, false, true);
   __imp__sub_82AB8648(ctx, base);
 }
 

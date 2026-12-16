@@ -37,7 +37,7 @@ namespace
 // Physics timing: src/game_timing.cpp.
 bool FuseFps60Hook(PPCRegister &r7, PPCRegister &f0, PPCFPSCRRegister &fpscr)
 {
-  if (!REXCVAR_GET(fuse_fps60))
+  if (fuse::timing::TargetFps() == 30)
     return false;
   // The skipped lfs would have switched the FPU to non-flush mode.
   fpscr.disableFlushMode();
@@ -47,7 +47,7 @@ bool FuseFps60Hook(PPCRegister &r7, PPCRegister &f0, PPCFPSCRRegister &fpscr)
 
 void FuseFps60GameplayHook(PPCRegister &r5, PPCRegister &r11)
 {
-  if (!REXCVAR_GET(fuse_fps60))
+  if (fuse::timing::TargetFps() == 30)
     return;
   r11.u64 = 1;
   StoreGuestF32(r5.u32 + 16, 1.0f);

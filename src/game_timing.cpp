@@ -5,10 +5,13 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <string>
 
-#include <rex/cvar.h>
 #include <rex/hook.h>
 #include <rex/logging.h>
+#include <rex/thread.h>
+
+#include "game_cvars.h"
 
 REXCVAR_DEFINE_BOOL(fuse_physics_frame_step, true, "Gameplay",
                     "Physics steps with the frame: each frame's time in equal steps of at most "
@@ -18,9 +21,7 @@ REXCVAR_DEFINE_BOOL(fuse_physics_frame_step, true, "Gameplay",
 
 REXCVAR_DEFINE_BOOL(fuse_realtime_clock, true, "Gameplay",
                     "Game time never runs ahead of real time: frames shorter than the frame lock "
-                    "(1/30 s, or 1/60 s with fuse_fps60) count as long as they took instead of a "
-                    "whole locked frame, so screens or frame rates above the lock no longer speed "
-                    "the game up")
+                    "count as long as they took instead of a whole locked frame")
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 REXCVAR_DEFINE_BOOL(fuse_timing_log, false, "Debug",
@@ -37,6 +38,7 @@ REX_EXTERN(__imp__sub_8293FA98);
 
 namespace
 {
+  int32_t target_fps = 60;
   constexpr float kConsoleStep = 1.0f / 30.0f;
   // A frame up to this long is one physics step: frame times jitter around 1/30 s at 30 FPS.
   constexpr float kMaxStep = kConsoleStep * 1.15f;
@@ -79,6 +81,25 @@ namespace
 
   // The timer's own minimum frame time, from sub_828B9380; 0 = not seen yet.
   std::atomic<double> g_game_min_frame{0.0};
+
+  void PaceFrame()
+  {
+    using Clock = std::chrono::steady_clock;
+    static thread_local Clock::time_point previous{};
+    const auto now = Clock::now();
+    const auto interval = std::chrono::ceil<Clock::duration>(
+        std::chrono::duration<double>{1.0 / target_fps});
+    const auto deadline = previous + interval;
+    if (deadline > now)
+    {
+      rex::thread::Sleep(std::chrono::ceil<std::chrono::microseconds>(deadline - now));
+      previous = deadline;
+    }
+    else
+    {
+      previous = now;
+    }
+  }
 
   void StoreFloat(uint8_t *base, uint32_t address, float value)
   {
@@ -160,6 +181,22 @@ namespace
   }
 } // namespace
 
+void fuse::timing::InitializeFrameRate()
+{
+  target_fps = REXCVAR_GET(fuse_target_fps);
+  if (rex::cvar::GetFlagSource("fuse_target_fps") == rex::cvar::Source::kDefault &&
+      rex::cvar::GetFlagSource("fuse_fps60") != rex::cvar::Source::kDefault)
+  {
+    target_fps = REXCVAR_GET(fuse_fps60) ? 60 : 30;
+  }
+  rex::cvar::SetFlagByName("guest_vblank_rate", std::to_string(target_fps == 30 ? 60 : target_fps));
+}
+
+int32_t fuse::timing::TargetFps()
+{
+  return target_fps;
+}
+
 // Timer setup (once, engine init): remember its minimum frame time.
 REX_HOOK_RAW(sub_828B9380)
 {
@@ -172,6 +209,7 @@ REX_HOOK_RAW(sub_828B9380)
 // max(measured, +64).
 REX_HOOK_RAW(sub_8293FA98)
 {
+  PaceFrame();
   const uint32_t timer = ctx.r3.u32;
   double game_min = g_game_min_frame.load(std::memory_order_relaxed);
   if (!(game_min > 0.0))

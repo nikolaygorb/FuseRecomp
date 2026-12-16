@@ -51,6 +51,17 @@ namespace fuse::mouse
     // fuse_mouse_look is on. Cheap; lets a hook skip its own work.
     bool Enabled() const;
 
+    // The menus' cursor (menu_pointer.cpp), while a menu polls it: the pointer is free and
+    // mnk leaves the mouse alone. False while the player's camera runs (gameplay) or an
+    // overlay wants the mouse. Lapses a moment after the last call.
+    bool RefreshMenuPointer();
+    void ReleaseMenuPointer();
+    bool OverlayWantsMouse() const;
+
+    // The player's camera read local input this frame, whether mouse look is on or not:
+    // the game is being played, not a menu.
+    void NoteGameplayCamera();
+
     // Called by the look hook once per look update (guest thread). Drives the
     // hand-over from mnk and returns the mouse turn since the last call, or
     // nullopt while the pointer is not ours yet.
@@ -69,6 +80,8 @@ namespace fuse::mouse
     void OnLostFocus(rex::ui::UISetupEvent &) override;
     void OnGotFocus(rex::ui::UISetupEvent &) override;
     void OnClosing(rex::ui::UIEvent &) override;
+    // An in-game quit destroys the window without closing it.
+    void OnDestroying(rex::ui::UIEvent &e) override { OnClosing(e); }
 
   private:
     MouseLook() = default;
@@ -89,7 +102,8 @@ namespace fuse::mouse
     UiTask BeginReleaseLocked();
     UiTask BeginEngageLocked();
     Turn TakeTurnLocked();
-    bool OverlayWantsMouse() const;
+    // mnk drives the right stick with the mouse only while neither look nor menus have it.
+    void SetMnkMouseLocked();
 
     // Call without mu_ held.
     void Post(UiTask task);
@@ -109,6 +123,8 @@ namespace fuse::mouse
     rex::ui::Window::CursorVisibility saved_cursor_ = rex::ui::Window::CursorVisibility::kVisible;
     Clock::time_point handoff_since_{};
     Clock::time_point last_consume_{};
+    Clock::time_point menu_pointer_until_{};
+    Clock::time_point last_gameplay_camera_{};
 
     double pending_dx_ = 0.0;
     double pending_dy_ = 0.0;

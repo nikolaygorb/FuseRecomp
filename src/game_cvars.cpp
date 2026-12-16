@@ -15,21 +15,26 @@ REXCVAR_DEFINE_BOOL(fuse_texture_streaming_fix, false, "Performance",
                     "streaming. Could theoretically cause stalling or crashing.");
 
 REXCVAR_DEFINE_BOOL(fuse_fps60, false, "Gameplay",
-                    "60 FPS: 60 FPS frame-time constant plus a one-vblank in-level frame lock. "
-                    "Physics timing: fuse_physics_frame_step.");
+                    "Legacy frame rate toggle, used only when fuse_target_fps is absent");
+
+REXCVAR_DEFINE_INT32(fuse_target_fps, 60, "Gameplay",
+                     "Game frame rate limit in FPS (restart required)")
+    .range(30, 144)
+    .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 
 REXCVAR_DEFINE_BOOL(fuse_mount_cache, true, "Storage",
                     "Back the game's utility-drive cache (cache:, streaming cache) with a host "
                     "folder under the cache root, like xenia-canary's mount_cache");
 
-REXCVAR_DEFINE_INT32(fuse_gpu_wait_mode, 1, "Performance",
+REXCVAR_DEFINE_INT32(fuse_gpu_wait_mode, 3, "Performance",
                      "Pause between polls while the game waits for free command-buffer space: "
-                     "0 = busy spin (original), 1 = yield the core, 2 = sleep 200us")
-    .range(0, 2)
+                     "0 = busy spin (original), 1 = yield the core, 2 = sleep 200us, "
+                     "3 = 64 CPU pauses (keeps the core, quickest to notice the GPU)")
+    .range(0, 3)
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 REXCVAR_DEFINE_BOOL(fuse_vec_estimate_host, true, "Performance",
-                    "The host's vector float math in the per-vertex occlusion kernel only "
+                    "The host's vector float math in the per-vertex occlusion kernel and its batch only "
                     "(host_vector_math_functions in the manifest): exact 1/x and 1/sqrt(x) "
                     "instead of the console's estimates, multiply-adds without the console's "
                     "NaN handling. About 6.7 ms less a frame at 3000 draws; occlusion values "

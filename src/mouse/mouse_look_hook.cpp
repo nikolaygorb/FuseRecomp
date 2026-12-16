@@ -139,6 +139,7 @@ void FuseMouseCameraOwner(PPCRegister &mover, PPCRegister &input)
   // The turn hook may be skipped this frame (camera transitions); the
   // player's camera is live all the same.
   auto &look = fuse::mouse::MouseLook::Get();
+  look.NoteGameplayCamera();
   if (look.Enabled())
   {
     look.KeepAlive();
