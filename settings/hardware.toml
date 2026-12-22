@@ -44,6 +44,7 @@ depth_bias_shader_offset = true
 shared_memory_skip_unchanged_uploads = true
 async_depth_only_pipelines = true
 shared_memory_hot_index_pages = true
+occlusion_query = "fast-alt"
 
 window_width = 1920
 window_height = 1080
@@ -72,7 +73,6 @@ d3d12_tessellation_wireframe = false
 
 vulkan_device = -1
 vulkan_log_debug_messages = false
-vulkan_allow_present_mode_immediate = false
 vulkan_allow_present_mode_fifo_relaxed = false
 vulkan_allow_present_mode_mailbox = true
 vulkan_async_skip_incomplete_frames = false

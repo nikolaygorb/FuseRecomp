@@ -50,7 +50,7 @@ Precedence: `--flag=value` > `REX_FLAG=value` > `settings/*.toml` > compiled def
 | `shared_memory_skip_unchanged_uploads` | `true` | `false` | D3D12 and Vulkan. Hashes each 4 KB page sent to the GPU and skips re-sending pages whose bytes didn't change. Mostly saves work together with `clear_memory_page_state = true`; costs ~1 ms CPU per 20 MB sent |
 | `readback_memexport` | `true` | `true` | Copies GPU memory-export writes back to the CPU. **Fuse needs it** (distant textures) |
 | `readback_memexport_fast` | `false` | `true` | Faster double-buffered copy for `readback_memexport`. Off here: the exact copy is used |
-| `readback_resolve` | `"full"` | `"none"` | Copies render-to-texture results back to the CPU: `"none"`, `"fast"` / `"some"` (one frame late, cheap), `"full"` (exact, causes stalls) |
+| `readback_resolve` | `"full"` | `"none"` | Copies render-to-texture results back to the CPU. Native uses the current exact copy for every enabled mode and supports deferred CPU readback. Fuse needs same-frame data for texture streaming. |
 | `gpu_allow_invalid_fetch_constants` | `true` | `false` | Draws even with broken vertex/texture descriptors instead of skipping the draw. Can bring back missing objects, can also show garbage |
 | `depth_bias_shader_offset` | `true` | `false` | Depth bias for decals in the shader. Fixes flickering decals and shadows (Z-fighting) |
 
@@ -72,9 +72,17 @@ Precedence: `--flag=value` > `REX_FLAG=value` > `settings/*.toml` > compiled def
 
 | Key | In file | Default | Effect |
 |---|---|---|---|
-| `native_resolution_scale` | commented (`2.25`) | `0` (= `resolution_scale`) | Render scale for the native renderer, `1`–`4` in steps of `0.25` (1.5 gives 1920x1080 from 1280x720 at about half the cost of 2). Read at start |
+| `native_resolution_scale` | `1.00` (local profile) | `0` (= `resolution_scale`) | Render scale for the native renderer, `1`–`4` in steps of `0.25` (1.5 gives 1920x1080 from 1280x720 at about half the cost of 2). Read at start |
+| `native_fast_clear_quads` | `true` | `true` | Proven full-coverage depth/stencil quads use native clears. Rectangle lists require equal finite vertex depth. |
+| `native_bind_full_scaled_resolve_color32` | `true` | `true` | Directly samples complete exact-size scaled R32F and RGB10A2 colour resolves, when eligible. |
+| `native_resolve_memory_lazy` | `true` | `true` | Defers eligible resolve writes to guest memory until needed. Overwritten writes can be skipped. |
+| `native_resolve_memory_lazy_readback` | `true` | `true` | Allows deferred writes with CPU readback, materializing the required bytes before copying them back. |
+| `native_readback_wait_off_cp` | `true` | `true` | A completion thread waits for deferred readbacks using a timeline semaphore. The deferred staging cache is bounded to 128 MiB / 256 buffers. Restart required. |
+| `native_mutable_edram_color32` | `true` | `true` | Compatible single-sample 32-bit colour targets share an image with separate views where device capabilities permit. Restart required. |
 
 With `native`, `resolution_scale` is read at start only (no live change), one scale for both axes, up to 4.
+
+These six optimized paths are SDK defaults on supported Vulkan devices. They can be disabled individually for testing. The Fuse profile also sets `occlusion_query = "fast-alt"` for cached zero-visibility results. The `Renderer:` frame statistics include `deferred readback storage` (allocated buffers and MiB, budget fallbacks) and `off-CP readback a frame`.
 
 ### Direct3D 12
 
@@ -94,14 +102,14 @@ With `native`, `resolution_scale` is read at start only (no live change), one sc
 | Key | In file | Default | Effect |
 |---|---|---|---|
 | `render_target_path_vulkan` | `"fbo"` | `""` (auto = `fbo`) | `"fbo"` fast host render targets, `"fsi"` more accurate, slower, needs GPU support |
-| `vulkan_device` | `-1` | `-1` | GPU by Vulkan device index; `-1` auto. Also used by the native renderer |
+| `vulkan_device` | `0` (local profile) | `-1` | GPU by Vulkan device index, `-1` auto. Also used by the native renderer. In the measured configuration device 0 is UHD 770. |
 | `vulkan_allow_present_mode_immediate` | `false` | `true` | Off: no tearing with `vsync = true` (Vulkan otherwise uses immediate mode even with vsync) |
 | `vulkan_allow_present_mode_mailbox` | `true` | `true` | Mailbox: low latency without tearing |
 | `vulkan_allow_present_mode_fifo_relaxed` | `false` | `true` | Off: no tearing when frames are late (falls back to plain FIFO) |
 | `vulkan_allow_present_mode_fifo_latest_ready` | `true` | `false` | Where plain FIFO would be used, shows the newest finished frame each refresh (if the driver supports it): smoother, lower latency |
 | `vulkan_async_skip_incomplete_frames` | `false` | `true` | With async shaders, hides frames where draws were skipped. Off here: such frames are shown |
 | `vulkan_hoist_shared_memory_uploads` | `true` | `false` | Uploads vertex/index data rewritten mid-frame before the current batch of draws instead of interrupting it. Turn off if geometry flickers |
-| `vulkan_max_frames_in_flight` | not set | `0` (= 3) | Frames the CPU may prepare ahead of the GPU (`1`–`3`). `2` lowers input latency and `readback_resolve` waits. Also the native renderer |
+| `vulkan_max_frames_in_flight` | not set | `0` (automatic) | Frames the CPU may prepare ahead of the GPU (`1`–`3`). Automatic selects 1 on an integrated GPU and 2 on other GPUs. Also applies to Native. |
 | `vulkan_resolve_into_textures` | `true` | `false` | At `resolution_scale = 1` with `fbo`, copies render-to-texture results straight into the texture. No effect at higher scales. Turn off if colors look wrong |
 | `vulkan_log_debug_messages` | `false` | `true` | Logs validation layer messages (only when the layers are on) |
 
