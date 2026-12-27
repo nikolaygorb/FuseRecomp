@@ -93,6 +93,16 @@ namespace fuse::settings
         }
       }
     }
+
+    Row CompareRow()
+    {
+      Row row;
+      row.page = "Graphics";
+      row.kind = RowKind::kButton;
+      row.label = "Compare graphics";
+      row.help = "Drag the divider between the picture as it is and with another value. APPLY saves the one you choose.";
+      return row;
+    }
   } // namespace
 
   std::string CvarValue(std::string_view value)
@@ -130,6 +140,7 @@ namespace fuse::settings
       if (!row.choices.empty())
         rows.push_back(std::move(row));
     }
+    rows.push_back(CompareRow());
     AddBindings(rows);
     return rows;
   }

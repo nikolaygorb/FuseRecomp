@@ -11,7 +11,9 @@ Flat `key = value` only — no `[Table]` headers (the loader reads root-level ke
 
 Precedence: `--flag=value` > `REX_FLAG=value` > `settings/*.toml` > compiled default.
 
-**In game:** Settings (main menu or pause menu) → **PC SETTINGS** edits the launcher's settings (Display, Graphics, Controls, Key bindings, Game) and writes them to these files on APPLY (Y, or the question when leaving with changes). Settings marked `*` take effect after a restart; `**` marks one that is waiting for it. The entry needs the Native renderer and both files; otherwise it says why. The main menu also has **EXIT GAME** at the end of its SYSTEM group.
+**In game:** Settings (main menu or pause menu) → **PC SETTINGS** edits the launcher's settings (Display, Graphics, Controls, Key bindings, Game) and writes them to these files on APPLY (Y, or the question when leaving with changes). Settings marked `*` take effect after a restart; `**` marks one that is waiting for it. The others, key bindings included, apply at once. The entry needs the Native renderer and both files; otherwise it says why. The main menu also has **EXIT GAME** at the end of its SYSTEM group.
+
+**Compare graphics** (PC SETTINGS → Graphics, in the pause menu) shows the paused scene as it is and with another value of the upscaler, its mode or the texture filtering, with a divider to drag between the two. *Use before* / *Keep after* put that value into the menu; APPLY saves it. Settings that need a restart can't be compared.
 
 ## `hardware.toml`
 

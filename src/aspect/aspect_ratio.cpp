@@ -111,6 +111,11 @@ namespace
     return cache.flat;
   }
 
+  bool BoundFlat()
+  {
+    return Flat(state.vertex, state.vertex_shader) || Flat(state.pixel, state.pixel_shader);
+  }
+
   // The width SetViewport clamps the viewport to: the tiled screen's, or the bound target's.
   // 0 when no target is bound (SetViewport then writes nothing either).
   uint32_t TargetWidth(const uint8_t *base, const uint8_t *d)
@@ -284,9 +289,15 @@ namespace fuse::aspect
         Apply(base, device);
       return;
     }
-    state.want = Flat(state.vertex, state.vertex_shader) || Flat(state.pixel, state.pixel_shader);
+    state.want = BoundFlat();
     Apply(base, device);
   }
+
+  bool DrawsOverFrame(const uint8_t *base, uint32_t device)
+  {
+    return BoundFlat() && TargetWidth(base, base + device) == LoadGuest32(base, kRendererWidth);
+  }
+
   float ReportWideLayers(bool shown)
   {
     wide_until.store(shown ? Now() + std::chrono::nanoseconds(kWideLapse).count() : 0,

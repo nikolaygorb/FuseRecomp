@@ -5,10 +5,11 @@
 #include <utility>
 
 #include <rex/input/input_system.h>
-#include <rex/runtime.h>
 #include <rex/ui/keybinds.h>
 #include <rex/ui/window.h>
 #include <rex/ui/window_listener.h>
+
+#include "system.h"
 
 namespace fuse::settings::input
 {
@@ -234,8 +235,7 @@ namespace fuse::settings::input
     std::lock_guard lock(listener.mutex);
     if (!listener.window || listener.blocked)
       return false;
-    auto *runtime = rex::Runtime::instance();
-    auto *system = runtime ? dynamic_cast<rex::input::InputSystem *>(runtime->input_system()) : nullptr;
+    auto *system = System();
     if (!system)
       return false;
     listener.result.reset();

@@ -21,6 +21,9 @@ namespace fuse::aspect
   void OnBindShaders(uint8_t *base, uint32_t device, uint32_t vertex_shader, uint32_t pixel_shader,
                      bool set_vertex, bool set_pixel);
 
+  // The bound shaders draw 2D over the whole frame (not into a smaller texture).
+  bool DrawsOverFrame(const uint8_t *base, uint32_t device);
+
   // The HUD movie (settings/scaleform/as2/hud_wide.as, about twice a second): whether one of
   // its full-screen layers shows, widened past the 16:9 part (low-health blood, sniper scope).
   // While one does, narrowed Scaleform draws are not clipped to that part, so they reach the

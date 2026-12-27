@@ -34,7 +34,19 @@ set(FUSERECOMP_SETTINGS_SOURCES
     src/settings/session.cpp
     src/settings/persistence.cpp
     src/settings/config_transaction.cpp
+    src/settings/compare/comparison.cpp
+    src/settings/compare/controls.cpp
+    src/settings/compare/fonts.cpp
+    src/settings/compare/option.cpp
+    src/settings/compare/painter.cpp
+    src/settings/compare/picture.cpp
+    src/settings/compare/preview.cpp
+    src/settings/compare/screen.cpp
+    src/settings/compare/settling.cpp
+    src/settings/compare/upscaler.cpp
+    src/settings/compare/viewer.cpp
     src/settings/input/capture.cpp
+    src/settings/input/system.cpp
     src/settings/scaleform/commands.cpp
     src/settings/scaleform/movie_patch.cpp
     src/settings/scaleform/movie_file_hook.cpp
@@ -65,6 +77,7 @@ set(FUSERECOMP_SOURCES
     src/render/engine/engine.cpp
     src/render/engine/scene_probe.cpp
     src/render/engine/render_hooks.cpp
+    src/render/shader_prepare_hooks.cpp
     src/render/engine/d3d/draw_plan.cpp
     src/render/engine/d3d/draw_verify.cpp
     src/render/engine/d3d/draw_census.cpp

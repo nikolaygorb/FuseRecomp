@@ -17,6 +17,7 @@
 #include <rex/ui/window_listener.h>
 
 #include "mouse_look.h"
+#include "settings/compare/comparison.h"
 
 REXCVAR_DEFINE_BOOL(fuse_mouse_menu_pointer, true, "Mouse",
                     "Mouse in menus: point at an entry and left-click to select it, right-click goes "
@@ -153,7 +154,7 @@ namespace fuse::mouse
       {
         return window && window->HasFocus() && !screen.empty() &&
                Clock::now() - last_poll < kEventLifetime && REXCVAR_GET(fuse_mouse_menu_pointer) &&
-               !MouseLook::Get().OverlayWantsMouse();
+               !MouseLook::Get().OverlayWantsMouse() && !settings::compare::Active();
       }
 
       void Modifier(const rex::ui::KeyEvent &event, bool down)
@@ -223,8 +224,9 @@ namespace fuse::mouse
   std::string PollMenuPointer(std::string_view screen)
   {
     std::lock_guard lock(pointer.mutex);
-    if (!pointer.window || screen.empty() || !REXCVAR_GET(fuse_mouse_menu_pointer) ||
-        !MouseLook::Get().RefreshMenuPointer())
+    // The graphics comparison needs the cursor free too, whatever the menu does with it.
+    const bool wanted = REXCVAR_GET(fuse_mouse_menu_pointer) || settings::compare::Active();
+    if (!pointer.window || screen.empty() || !wanted || !MouseLook::Get().RefreshMenuPointer())
     {
       pointer.Reset();
       return "!";

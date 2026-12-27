@@ -61,12 +61,17 @@ namespace fuse::settings
     }
   } // namespace
 
+  ValueText LiveValue(const std::string &key)
+  {
+    const auto *flag = rex::cvar::GetFlagInfo(key);
+    const auto value = rex::cvar::GetFlagByName(key);
+    return flag && flag->type == rex::cvar::FlagType::String ? rex::launcher::QuoteString(value) : value;
+  }
+
   bool Entry::Restart() const
   {
     const auto *flag = rex::cvar::GetFlagInfo(row.key);
-    // The SDK reads binding strings on input threads without the cvar lock.
-    return row.restart || row.kind == RowKind::kKeybind ||
-           (flag && flag->lifecycle != rex::cvar::Lifecycle::kHotReload);
+    return row.restart || (flag && flag->lifecycle != rex::cvar::Lifecycle::kHotReload);
   }
 
   bool Entry::Changed() const { return !rex::launcher::SameValue(saved, selected); }
@@ -83,8 +88,9 @@ namespace fuse::settings
     return size_t(found - row.choices.begin());
   }
 
-  bool Session::Open()
+  bool Session::Open(bool paused)
   {
+    paused_ = paused;
     entries_.clear();
     status_.clear();
     if (!Available(status_))
@@ -93,11 +99,14 @@ namespace fuse::settings
     files.Load(utils::SettingsDir(), {"hardware", "mapping"}, true);
     for (auto &row : Catalog(ProbeCapabilities(), status_))
     {
-      const auto *flag = rex::cvar::GetFlagInfo(row.key);
-      if (!flag)
+      if (row.kind == RowKind::kButton)
+      {
+        entries_.emplace_back().row = std::move(row);
         continue;
-      const auto raw = rex::cvar::GetFlagByName(row.key);
-      auto running = flag->type == rex::cvar::FlagType::String ? rex::launcher::QuoteString(raw) : raw;
+      }
+      if (!rex::cvar::GetFlagInfo(row.key))
+        continue;
+      auto running = LiveValue(row.key);
       auto stored = files.Get(row.file, row.key).value_or(running);
       Entry entry{std::move(row), running, stored, stored};
       // Live settings show what the game uses (an F4 overlay edit included).
@@ -141,6 +150,8 @@ namespace fuse::settings
   {
     if (entry.row.kind == RowKind::kKeybind)
       return {};
+    if (entry.row.kind == RowKind::kButton)
+      return paused_ ? "" : "Available while the game is paused.";
     if (entry.row.choices.size() < 2)
       return "No other choice on this PC.";
     if (!Matches(entry.row.enable_if))
@@ -205,6 +216,9 @@ namespace fuse::settings
       kind = 's';
       level = fmt::format("{:.3f}", choices.size() > 1 ? double(index) / double(choices.size() - 1) : 0.0);
       break;
+    case RowKind::kButton:
+      kind = 'a';
+      break;
     default:
       break;
     }
@@ -238,6 +252,8 @@ namespace fuse::settings
                                 : "Restart the game to use this.";
     else if (status.empty() && entry->Restart())
       status = "Takes effect after a restart of the game.";
+    else if (status.empty() && entry->row.kind == RowKind::kKeybind && entry->Changed())
+      status = "Takes effect after APPLY.";
     constexpr size_t kHelpLimit = 200;
     const auto help = FirstSentences(MenuText(entry->row.help), kHelpLimit);
     return status.empty() ? help : help.empty() ? status : status + "\n" + help;
@@ -246,7 +262,7 @@ namespace fuse::settings
   bool Session::Move(std::string_view page, size_t index, int direction)
   {
     auto *entry = At(page, index);
-    if (!entry || entry->row.kind == RowKind::kKeybind || !Enabled(*entry))
+    if (!entry || entry->row.choices.empty() || !Enabled(*entry))
       return false;
     const auto &choices = entry->row.choices;
     const auto count = choices.size();
@@ -275,6 +291,16 @@ namespace fuse::settings
     entry->selected = choices[next].value;
     status_.clear();
     return true;
+  }
+
+  void Session::Select(const Selection &selection)
+  {
+    const auto entry = std::ranges::find_if(entries_, [&](const Entry &item)
+                                            { return item.row.key == selection.key; });
+    if (entry == entries_.end() || selection.choice >= entry->row.choices.size())
+      return;
+    entry->selected = entry->row.choices[selection.choice].value;
+    status_.clear();
   }
 
   bool Session::CanBind(size_t index) const

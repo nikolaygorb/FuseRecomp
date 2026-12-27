@@ -3,6 +3,7 @@
 //   c choice  -> MultiSelectListItem   (A: next, left / right: previous / next)
 //   s slider  -> SliderListItem        (left / right, or drag it with the mouse)
 //   b binding -> MultiSelectListItem   (A: change, X: add a key, Y: clear)
+//   a action  -> MenuLinkItem          (A: the graphics comparison)
 // FusePcSettings "page" gives one line per row: label, kind, value, level, enabled (1/0),
 // restart mark ("*": takes effect after a restart, "**": waiting for one).
 var fuseRows = _global.lobby.Options.prototype;
@@ -37,6 +38,8 @@ if (fuseRows != undefined && fuseRows.fuseShowPage == undefined)
          return {enum:-1,type:this.OPTION_BOOLEAN,name:name,value:row.level == 1};
       if (row.kind == "s")
          return {enum:-1,type:this.OPTION_SLIDER,name:name + "   " + row.value,value:row.level};
+      if (row.kind == "a")
+         return {enum:-1,type:this.OPTION_MENU_LINK,name:name,value:0};
       return {enum:-1,type:this.OPTION_MULTI_SELECT,name:name,value:[0,row.value]};
    };
 
@@ -48,14 +51,56 @@ if (fuseRows != undefined && fuseRows.fuseShowPage == undefined)
       for (var index = 0; index < data.length; index++)
          templates.push(this.GetTemplateFromType(data[index].type));
       var kinds = templates.join(",");
+      this.fuseWatchSlots(list);
       if (kinds != list.fuseTemplates)
       {
+         list.fuseSlots = undefined;
          list.SetOptionTemplateNames(templates);
          list.Refresh([],true);
          list.fuseTemplates = kinds;
+         list.fuseSlots = templates.slice(0);
       }
       list._visibleI = Math.min(data.length,this.fuseVisibleRows) - 1;
       list.Refresh(data,false);
+   };
+
+   // The stock list makes an item for a slot once, from the row it shows first, while rows of
+   // other kinds scroll through that slot.
+   fuseRows.fuseWatchSlots = function(list)
+   {
+      if (list.fuseStockUpdate != undefined)
+         return;
+      list.fuseStockUpdate = list.Update;
+      list.fuseScreen = this;
+      list.Update = function()
+      {
+         if (this.fuseSlots != undefined)
+            this.fuseScreen.fuseFitSlots(this);
+         this.fuseStockUpdate();
+         if (this.fuseSlots != undefined && this.fuseScreen.fuseMode == "rows")
+            this.fuseScreen.fuseDim(this);
+      };
+   };
+
+   fuseRows.fuseFitSlots = function(list)
+   {
+      for (var slot = 0; slot <= list._visibleI; slot++)
+      {
+         var index = slot + list._offsetI;
+         var template = list.optionTemplateNames[index];
+         if (template == undefined || template == list.fuseSlots[slot])
+            continue;
+         list.fuseSlots[slot] = template;
+         list["option" + slot].removeMovieClip();
+         // Not at depth `slot`: the stock list swaps the depths of the items it selects.
+         var item = list.attachMovie(template,"option" + slot,list.getNextHighestDepth());
+         item.default_width = item._width;
+         item.default_height = item._height;
+         item.locked = false;
+         item.index = index;
+         item.data = list.listArray[index];
+         list.UnselectOption(item);
+      }
    };
 
    fuseRows.fuseShowPage = function(index)
@@ -72,7 +117,6 @@ if (fuseRows != undefined && fuseRows.fuseShowPage == undefined)
          list.Set(Math.max(0,Math.min(keep,data.length - 1)));
          list.Update();
       }
-      this.fuseDim(list);
       this.UpdateSectionHeader(this.fuseTitles[index],index);
       this.prevCategory = index;
       this.UpdateButtonHints();
@@ -114,6 +158,8 @@ if (fuseRows != undefined && fuseRows.fuseShowPage == undefined)
          flash.external.ExternalInterface.call("playSound","MenuErrorEvent");
       else if (row.kind == "b")
          this.fuseBind(index,"replace");
+      else if (row.kind == "a")
+         this.fuseCompare();
       else if (row.kind == "t" || row.kind == "c")
          this.fuseMove(index,1);
    };
@@ -124,6 +170,28 @@ if (fuseRows != undefined && fuseRows.fuseShowPage == undefined)
          return;
       var row = this.fuseRows[index];
       flash.external.ExternalInterface.call("playSound",row.kind == "s" ? "MenuSliderMoveEvent" : "MenuSelectEvent");
+      this.fuseShowPage(this.categories._I);
+   };
+
+   fuseRows.fuseCompare = function()
+   {
+      var refusal = String(_global.fusePc("compare"));
+      flash.external.ExternalInterface.call("playSound",refusal.length > 0 ? "MenuErrorEvent" : "MenuSelectEvent");
+      if (refusal.length > 0)
+      {
+         this.fuseHelp(refusal);
+         return;
+      }
+      clearInterval(this.fuseCompareTimer);
+      this.fuseCompareTimer = setInterval(this,"fusePollCompare",50);
+   };
+
+   fuseRows.fusePollCompare = function()
+   {
+      if (_global.fusePc("compare_poll") != true)
+         return;
+      clearInterval(this.fuseCompareTimer);
+      delete this.fuseCompareTimer;
       this.fuseShowPage(this.categories._I);
    };
 
@@ -187,7 +255,7 @@ if (fuseRows != undefined && fuseRows.fuseShowPage == undefined)
       }
       else if (row.kind == "t")
          hints.push([15,loc.Localize("LOBBY_TOGGLE")]);
-      else if (row.kind == "c")
+      else if (row.kind == "c" || row.kind == "a")
          hints.push([15,loc.Localize("LOBBY_SELECT")]);
       if (this.fuseMode == "rows" && row.kind != "b" && _global.fusePc("dirty") == true)
          hints.push([17,"APPLY"]);

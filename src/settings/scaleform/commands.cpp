@@ -4,6 +4,7 @@
 #include <mutex>
 #include <optional>
 
+#include "../compare/comparison.h"
 #include "../input/capture.h"
 #include "../model.h"
 #include "../settings.h"
@@ -105,7 +106,7 @@ namespace fuse::settings::scaleform
     if (command == "open")
     {
       binding.reset();
-      return session.Open();
+      return session.Open(args.size() >= 2 && args[1] == "paused");
     }
     if (command == "dirty")
       return session.Dirty();
@@ -116,6 +117,17 @@ namespace fuse::settings::scaleform
     if (command == "discard")
     {
       session.Discard();
+      return true;
+    }
+    // Reply: why not, empty once it is open.
+    if (command == "compare")
+      return std::string(compare::Open(session) ? "" : "Nothing to compare with these settings.");
+    if (command == "compare_poll")
+    {
+      if (compare::Active())
+        return false;
+      if (const auto selection = compare::Take())
+        session.Select(*selection);
       return true;
     }
     if (command.starts_with("binding_"))

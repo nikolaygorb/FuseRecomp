@@ -1,6 +1,7 @@
 #include "scene_probe.h"
 #include "d3d/draw_bridge.h"
 #include "../../aspect/aspect_ratio.h"
+#include "../../settings/compare/comparison.h"
 
 #include <algorithm>
 #include <bit>
@@ -38,6 +39,12 @@ namespace
     const PPCContext *context = nullptr;
     uint32_t site = 0;
   } resolve_site;
+
+  // The pause menu covers the world the graphics comparison takes its pictures of.
+  bool HiddenMenuDraw(const uint8_t *base, uint32_t device)
+  {
+    return fuse::settings::compare::Active() && fuse::aspect::DrawsOverFrame(base, device);
+  }
 } // namespace
 
 // Shader creation: the returned object identifies the container's shader.
@@ -63,6 +70,8 @@ REX_HOOK_RAW(sub_828901C8)
 REX_HOOK_RAW(sub_82AB7398)
 {
   const uint32_t device = ctx.r3.u32;
+  if (HiddenMenuDraw(base, device))
+    return;
   const bool active = scene::Active();
   if (active)
     scene::BeforeDraw(device);
@@ -73,6 +82,8 @@ REX_HOOK_RAW(sub_82AB7398)
 REX_HOOK_RAW(sub_82AB77B0)
 {
   const uint32_t device = ctx.r3.u32;
+  if (HiddenMenuDraw(base, device))
+    return;
   const bool active = scene::Active();
   if (active)
     scene::BeforeDraw(device);
@@ -179,6 +190,7 @@ REX_HOOK_RAW(sub_82ABFD10)
   __imp__sub_82ABFD10(ctx, base);
   NoteSwap(base, device, start, std::chrono::steady_clock::now());
   d3d::OnSwap();
+  fuse::settings::compare::OnFrame();
   if (scene::Enabled())
     scene::OnSwap(device);
 }

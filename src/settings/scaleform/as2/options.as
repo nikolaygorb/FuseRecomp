@@ -69,6 +69,7 @@ if (fuseOptions != undefined && fuseOptions.fuseStockSetOptionsInfo == undefined
          return;
       }
       this.right_menu.options.fuseTemplates = undefined;
+      this.right_menu.options.fuseSlots = undefined;
       this.fuseStockShowOptionsCategory(index);
       if (index != this.fuseEntry)
       {
@@ -97,7 +98,7 @@ if (fuseOptions != undefined && fuseOptions.fuseStockSetOptionsInfo == undefined
 
    fuseOptions.fuseOpen = function(page)
    {
-      if (_global.fusePc("open") != true)
+      if (_global.fusePc("open",_global.isLobby ? "lobby" : "paused") != true)
       {
          flash.external.ExternalInterface.call("playSound","MenuErrorEvent");
          this.fuseHelp(String(_global.fusePc("status")));
@@ -197,7 +198,7 @@ if (fuseOptions != undefined && fuseOptions.fuseStockSetOptionsInfo == undefined
          return;
       }
       var row = this.fuseMode == "rows" ? this.fuseRows[list._I] : undefined;
-      if (x != 0 && row.enabled && row.kind != "b")
+      if (x != 0 && row.enabled && row.kind != "b" && row.kind != "a")
       {
          this.fuseMove(list._I,x > 0 ? 1 : -1);
          return;
@@ -272,6 +273,7 @@ if (fuseOptions != undefined && fuseOptions.fuseStockSetOptionsInfo == undefined
    {
       if (this.fuseMode == "capture")
          this.fuseEndCapture(true);
+      clearInterval(this.fuseCompareTimer);
       delete this.fuseSlider;
       this.fuseStockOutro();
    };

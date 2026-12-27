@@ -23,6 +23,8 @@
 #include "mouse/menu_pointer.h"
 #include "mouse/mouse_look.h"
 #include "render/engine/engine.h"
+#include "settings/compare/comparison.h"
+#include "settings/compare/fonts.h"
 #include "settings/settings.h"
 #include "utils.h"
 
@@ -121,6 +123,11 @@ public:
     REXLOG_INFO("Mounted utility cache {} at {}", kMountPath, host_path.string());
   }
 
+  void OnConfigureFonts(ImFontAtlas *atlas) override
+  {
+    fuse::settings::compare::AddFonts(atlas);
+  }
+
   void OnCreateDialogs(rex::ui::ImGuiDrawer *drawer) override
   {
     // Window exists from this point on. Native mouse look (fuse_mouse_look)
@@ -131,11 +138,14 @@ public:
                                          { return HasInteractiveOverlay(); });
     // PC SETTINGS / EXIT GAME in the game's menus (src/settings), and the mouse there.
     fuse::settings::Attach(window());
+    fuse::settings::compare::Attach(drawer, immediate_drawer(), [this]
+                                    { return HasInteractiveOverlay(); });
     fuse::mouse::AttachMenuPointer(window());
   }
 
   void DetachMenus()
   {
+    fuse::settings::compare::Detach();
     fuse::mouse::DetachMenuPointer();
     fuse::settings::Detach();
   }
