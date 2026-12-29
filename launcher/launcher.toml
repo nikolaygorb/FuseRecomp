@@ -9,8 +9,9 @@ required_files = ["assets/default.xex"]
 [common]
 # Upscalers and frame generation: Fuse gives the SDK its scene data (src/render/engine).
 # Aspect ratio: the camera draws wider, the HUD, menus and movies stay 16:9 in the centre (src/aspect).
+# button_icons: the icons in settings/button_icons.toml.
 enable = ["native_temporal_upscaler", "native_scene_upscale", "native_fsr_sharpness", "native_frame_generation",
-          "display_aspect"]
+          "display_aspect", "button_icons"]
 
 [theme]
 bg = "#0E141B"

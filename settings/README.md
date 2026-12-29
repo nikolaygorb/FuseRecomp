@@ -6,6 +6,7 @@ Two checked-in config files loaded automatically at startup:
 |---|---|
 | [`hardware.toml`](hardware.toml) | Renderer, window, vsync, resolution, debug, gameplay patches, split-screen players |
 | [`mapping.toml`](mapping.toml) | Input backend, keyboard bindings |
+| [`button_icons.toml`](button_icons.toml) | Where the game's textures have button icons, for the `button_icons` setting. Not a settings file: nothing to change here |
 
 Flat `key = value` only — no `[Table]` headers (the loader reads root-level keys only).
 
@@ -175,6 +176,7 @@ With the checked-in values (`keyboard_own_player` left at `false`), keyboard + m
 |---|---|---|---|
 | `input_backend` | `"sdl"` | `"sdl"` | `"sdl"`, `"xinput"`, or `"nop"` |
 | `hid_mappings_file` | `"gamecontrollerdb.txt"` | `"gamecontrollerdb.txt"` | Extra SDL gamepad mappings, or `""` to skip |
+| `button_icons` | `"auto"` | `"auto"` | Button icons in the game's prompts: `original` (Xbox), `playstation`, `keyboard` (your key bindings; of several keys the first in the list) or `auto` (the device used last). Changes while the game runs. The textures they are in are listed in [`button_icons.toml`](button_icons.toml). |
 | `guide_button` | `true` | `false` | Route Guide/PS button to guest |
 | `mnk_mode` | `true` | `false` | Keyboard-as-controller, merged with any physical pad |
 | `mnk_mouse` | `true` | `false` | Route mouse to right stick |
@@ -184,7 +186,7 @@ With the checked-in values (`keyboard_own_player` left at `false`), keyboard + m
 | `fuse_mouse_invert_x` / `fuse_mouse_invert_y` | `false` | `false` | Invert the mouse look axes |
 | `fuse_mouse_menu_pointer` | `true` | `true` | Mouse in the game's menus: point and left-click to select, right-click goes back, the wheel moves up / down (Shift: left / right), side buttons are LB / RB, middle button is Start |
 
-Keyboard bindings (`keybind_a`, `keybind_lstick_up`, ...) are WASD-style. The file differs from the SDK defaults: X = `Q`, Y = `E` (SDK: `L`, `P`), left trigger = `I,RMB`, right trigger = `O,LMB` (SDK: `Q,I`, `E,O`). Rebind any of them the same way. Mouse buttons: `LMB`, `RMB`, `MMB`, `MB4`, `MB5` (side buttons); wheel: `WheelUp`, `WheelDown`.
+Keyboard bindings (`keybind_a`, `keybind_lstick_up`, ...) are WASD-style. The file differs from the SDK defaults: X = `Q`, Y = `E` (SDK: `L`, `P`), left trigger = `RMB,I`, right trigger = `LMB,O` (SDK: `Q,I`, `E,O`). Rebind any of them the same way. Mouse buttons: `LMB`, `RMB`, `MMB`, `MB4`, `MB5` (side buttons); wheel: `WheelUp`, `WheelDown`.
 
 ## Caveats
 

@@ -1,0 +1,34 @@
+# Where Fuse keeps its button icons, for the SDK's button_icons setting
+# (docs/texture-replacement.md of the SDK, "Button icons"). key: the hash of the game's texture;
+# rect: x, y, width, height of an icon in it. No pictures here: the SDK draws them.
+
+sheet = [
+  # Prompts.
+  { key = "d8c5b6ad8d5ade70", size = [32, 32], format = 6, cells = [{ button = "a", rect = [0, 0, 32, 32] }] },  # texture 21630
+  { key = "334d2ebb8bed435c", size = [32, 32], format = 6, cells = [{ button = "b", rect = [0, 0, 32, 32] }] },  # texture 23121
+  { key = "47661cd837d14766", size = [32, 32], format = 6, cells = [{ button = "x", rect = [0, 0, 32, 32] }] },  # texture 16876
+  { key = "4b354fb1966e4958", size = [32, 32], format = 6, cells = [{ button = "y", rect = [0, 0, 32, 32] }] },  # texture 18665
+  { key = "14d7316f1c918416", size = [34, 34], format = 6, cells = [{ button = "back", rect = [0, 0, 34, 34] }] },  # texture 3130
+  { key = "cd25e353c8544ee4", size = [34, 34], format = 6, cells = [{ button = "start", rect = [0, 0, 34, 34] }] },  # texture 20855
+  { key = "2e60ad2ca31e1c94", size = [47, 27], format = 6, cells = [{ button = "left_shoulder", rect = [0, 0, 47, 27] }] },  # texture 30736
+  { key = "faedd4dda87fb585", size = [47, 27], format = 6, cells = [{ button = "right_shoulder", rect = [0, 0, 47, 27] }] },  # texture 28550
+  { key = "ba463b63d2f9e1c2", size = [40, 32], format = 6, cells = [{ button = "left_trigger", rect = [0, 0, 40, 32] }] },  # texture 30203
+  { key = "4df2cadd4f135678", size = [40, 32], format = 6, cells = [{ button = "right_trigger", rect = [0, 0, 40, 32] }] },  # texture 5606
+  { key = "ea636a46621aeea1", size = [44, 44], format = 6, cells = [{ button = "lstick", rect = [0, 0, 44, 44] }] },  # texture 13184
+  { key = "ae97309dd0820603", size = [44, 44], format = 6, cells = [{ button = "lstick", rect = [0, 0, 44, 44] }] },  # texture 30567
+  { key = "78f067426fefe56d", size = [34, 45], format = 6, cells = [{ button = "lstick_up", rect = [0, 0, 34, 45] }] },  # texture 17996
+  { key = "4e962b8ed4e1a564", size = [44, 44], format = 6, cells = [{ button = "rstick", rect = [0, 0, 44, 44] }] },  # texture 7550
+  { key = "8168cc2769eb1c4b", size = [44, 43], format = 6, cells = [{ button = "lstick_press", rect = [0, 0, 44, 43] }] },  # texture 653
+  { key = "b952b65f9e7df647", size = [44, 43], format = 6, cells = [{ button = "rstick_press", rect = [0, 0, 44, 43] }] },  # texture 9767
+  { key = "f6bf63f287a9e5c3", size = [46, 46], format = 6, cells = [{ button = "dpad", rect = [0, 0, 46, 46] }] },  # texture 26269
+  { key = "c6369ca2861912b9", size = [46, 46], format = 6, cells = [{ button = "dpad_up", rect = [0, 0, 46, 46] }] },  # texture 31969
+  { key = "c8c1b1f4530170c2", size = [46, 46], format = 6, cells = [{ button = "dpad_right", rect = [0, 0, 46, 46] }] },  # texture 24303
+  { key = "439db0b4add12fba", size = [46, 46], format = 6, cells = [{ button = "dpad_down", rect = [0, 0, 46, 46] }] },  # texture 27120
+  { key = "123b043eb49f9066", size = [46, 46], format = 6, cells = [{ button = "dpad_left", rect = [0, 0, 46, 46] }] },  # texture 22286
+  # Small discs in a large texture, and the hexagon.
+  { key = "30bf0e6ff7777ee8", size = [64, 64], format = 20, cells = [{ button = "a", rect = [13, 13, 38, 38] }] },  # texture 9937
+  { key = "ae4bdd5ddade663e", size = [64, 64], format = 20, cells = [{ button = "b", rect = [13, 13, 38, 38] }] },  # texture 7425
+  { key = "74306c8ddd46327c", size = [64, 64], format = 20, cells = [{ button = "x", rect = [13, 13, 38, 38] }] },  # texture 9963
+  { key = "6ab4dd189c2d9310", size = [64, 64], format = 20, cells = [{ button = "y", rect = [13, 13, 38, 38] }] },  # texture 13277
+  { key = "48def627563e4f8b", size = [64, 64], format = 20, cells = [{ button = "y", rect = [3, 6, 58, 54] }] },  # texture 32995
+]

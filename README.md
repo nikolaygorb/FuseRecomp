@@ -78,6 +78,10 @@ In the native renderer on Windows (Vulkan): AMD FSR 3.1/4, Intel XeSS and NVIDIA
 
 Up to four local players can be signed in (`max_local_users`, set to `4` in the checked-in `hardware.toml`). By default keyboard + mouse and the first gamepad are player 1 and every further gamepad is the next player (`keyboard_own_player = false`); for one player on keyboard and mouse and the other on a gamepad, set it to `true` (the line is commented in `hardware.toml`). Players keep their own in-game options, saves are shared. The game itself decides how split-screen looks and when it accepts a second player. Details and device assignment: [`settings/split-screen.md`](settings/split-screen.md).
 
+### Xbox / PlayStation / Keyboard+Mouse hints
+
+The original key-press prompts have been replaced by an automatic detection mode.
+
 ## Credits
 
 [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) · [xenia](https://github.com/xenia-project/xenia) / [xenia-canary](https://github.com/xenia-canary/xenia-canary) (incl. the [Fuse game patches](https://github.com/xenia-canary/game-patches)) · [extract-xiso](https://github.com/XboxDev/extract-xiso)
